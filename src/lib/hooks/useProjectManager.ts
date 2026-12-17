@@ -406,7 +406,7 @@ export const AddTaskUser = () => {
                         usertype = "contributor";
                     }
                 }
-                const response = await axios.post<InvitationResponseData>(
+                const response = await axios.post<OneResponse<string | { email_warning?: string }>>(
                     `${process.env.NEXT_PUBLIC_API_BASE_URL}/project-mgmt/task/${data.taskId}/assign-${usertype}`,
                     { emails: data.emails },
                     {
@@ -418,9 +418,14 @@ export const AddTaskUser = () => {
                 return response;
             },
             onSuccess: (data) => {
-                toast.success("Success", {
-                    description: "Invitation created successfully",
-                });
+                const result = data.data.data;
+                if (typeof result === "object" && result?.email_warning) {
+                    toast.warning("Users assigned", { description: result.email_warning });
+                } else {
+                    toast.success("Success", {
+                        description: "Users assigned successfully",
+                    });
+                }
                 queryClient.invalidateQueries({ queryKey: ["users_role_list_filters"] });
                 queryClient.invalidateQueries({ queryKey: ["taskUsers"] });
             },

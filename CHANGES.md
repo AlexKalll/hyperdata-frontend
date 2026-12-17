@@ -7,6 +7,11 @@ Section 4(b) of the Apache License, Version 2.0.
 - **License:** Apache License 2.0
 - **Fork:** [iCog-Labs-Dev/hyperdata-frontend](https://github.com/iCog-Labs-Dev/hyperdata-frontend)
 
+## 2026-12-17: Email notification feedback
+
+- Show a clear saved-with-email-warning message when project creation or project/task assignment succeeds but its notification email fails.
+- Keep provider configuration and credentials in the backend; continue using the existing account/password-reset APIs.
+
 ## 2026-12-10: Evaluation submissions and import navigation
 
 - Add PM/admin Submissions tabs with paginated question-by-evaluator status tables and read-only named-model answer/metric detail dialogs; unfinished drafts remain Pending.

@@ -8,6 +8,7 @@ import { PaginationResponse, SinglerResponse, AllResponse } from "@/app/types/gl
 import { useSession } from "next-auth/react";
 
 interface NewProjectProfilesResponse extends PaginationResponse<ProjectResponse> { }
+type ProjectMutationResponse = SinglerResponse<NewProject & { email_warning?: string }>;
 
 interface ProjectProfilesResponseData extends PaginationResponse<ProjectDetail> { }
 interface NewProjectUserResponseData extends PaginationResponse<Project_User> { }
@@ -352,7 +353,7 @@ export const useAddProject = () => {
       if (projectData.image) {
         formData.append("image", projectData.image);
       }
-      const response = await axios.post<NewProject>(
+      const response = await axios.post<ProjectMutationResponse>(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/project-mgmt/project`,
         formData,
         {
@@ -362,10 +363,14 @@ export const useAddProject = () => {
       queryClient.invalidateQueries({ queryKey: ['project'] });
       return response.data;
     },
-    onSuccess: () => {
-      toast.success("Success", {
-        description: "project created successfully",
-      });
+    onSuccess: (response) => {
+      if (response.data?.email_warning) {
+        toast.warning("Project created", { description: response.data.email_warning });
+      } else {
+        toast.success("Success", {
+          description: "project created successfully",
+        });
+      }
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     },
     onError: (error) => {
@@ -389,7 +394,7 @@ export const useAssignProjectManager = () => {
 
 
 
-      const response = await axios.post<NewProject>(
+      const response = await axios.post<ProjectMutationResponse>(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/project-mgmt/project/assign-manager`,
         projectData,
         {
@@ -399,10 +404,14 @@ export const useAssignProjectManager = () => {
       queryClient.invalidateQueries({ queryKey: ['project'] });
       return response.data;
     },
-    onSuccess: () => {
-      toast.success("Success", {
-        description: "project manager assigned successfully",
-      });
+    onSuccess: (response) => {
+      if (response.data?.email_warning) {
+        toast.warning("Project manager assigned", { description: response.data.email_warning });
+      } else {
+        toast.success("Success", {
+          description: "project manager assigned successfully",
+        });
+      }
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     },
     onError: (error) => {
